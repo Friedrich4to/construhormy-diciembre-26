@@ -5,7 +5,7 @@
 	"account_id": "670e6731f4a6cd43490e12eb4357e19e",
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"assets": {
-		"directory": "./dist",
+		"directory": "dist/client",
 		"binding": "ASSETS"
 	},
 	"observability": {

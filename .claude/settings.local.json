@@ -80,7 +80,8 @@
       "PowerShell(ls -Recurse \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\" -Directory | select -First 30 | % { $_.FullName })",
       "Bash(del \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\\\\src\\\\components\\\\Disponibilidad_Update.astro\")",
       "Bash(Remove-Item \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\\\\src\\\\components\\\\Disponibilidad_Update.astro\")",
-      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\\\\public\" -Recurse -Force | Select-Object FullName | ForEach-Object { $_.FullName })"
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\\\\public\" -Recurse -Force | Select-Object FullName | ForEach-Object { $_.FullName })",
+      "Bash(Remove-Item \"c:\\\\Users\\\\frede\\\\Documents\\\\Clientes\\\\0_Inmobiliarias\\\\Construhormy Diciembre\\\\hormyv_web\\\\.wrangler\\\\deploy\\\\config.json\" -Force)"
     ]
   }
 }
