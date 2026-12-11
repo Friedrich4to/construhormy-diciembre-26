@@ -1,60 +1,67 @@
 ---
 ---
 
-<section id="map" class="w-full px-[4vw] py-16">
-  <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:h-[80svh] gap-8">
+<section id="map" class="w-full">
+  <!--
+    Mobile:  flex-col  → map (50svh) stacks above panel
+    Desktop: grid      → map and panel share grid cell 1/1, panel height drives row height,
+                         map stretches to match via self-stretch
+  -->
+  <div class="flex flex-col lg:grid">
 
     <!-- Map -->
-    <div class="w-full h-[50svh] md:h-[60svh] lg:flex-1 lg:h-auto relative overflow-hidden rounded-2xl">
+    <div class="h-[50svh] lg:h-auto lg:row-start-1 lg:col-start-1 lg:self-stretch">
       <div id="mapbox-container" class="w-full h-full"></div>
     </div>
 
-    <!-- Sidebar -->
-    <div class="w-full lg:w-80 flex flex-col h-full justify-center gap-5 lg:overflow-hidden">
+    <!-- Floating panel -->
+    <div class="bg-base p-5
+                lg:row-start-1 lg:col-start-1 lg:self-center lg:justify-self-end lg:z-10
+                lg:m-6 lg:w-72 lg:rounded-2xl lg:shadow-2xl">
 
-      <h2 class="text-3xl font-bold text-base">Lugares de interés</h2>
+      <h2 class="text-3xl font-display text-white mb-4">Lugares de interés</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-1 gap-2 content-start lg:overflow-y-auto lg:flex-1">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-1 gap-2">
 
-        <button id="btn-bravo" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-bravo" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Supermercado Bravo</p>
-            <p id="time-bravo" class="time text-sm text-base/70 mt-0.5">5 minutos</p>
+            <p id="time-bravo" class="time text-xs mt-0.5">5 minutos</p>
           </div>
         </button>
 
-        <button id="btn-downtown" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-downtown" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Downtown Center</p>
-            <p id="time-downtown" class="time text-sm text-base/70 mt-0.5">7 minutos</p>
+            <p id="time-downtown" class="time text-xs mt-0.5">7 minutos</p>
           </div>
         </button>
 
-        <button id="btn-cocobongo" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-cocobongo" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Cocobongo</p>
-            <p id="time-cocobongo" class="time text-sm text-base/70 mt-0.5">8 minutos</p>
+            <p id="time-cocobongo" class="time text-xs mt-0.5">8 minutos</p>
           </div>
         </button>
 
-        <button id="btn-hospital" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-hospital" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Hospital IMG</p>
-            <p id="time-hospital" class="time text-sm text-base/70 mt-0.5">10 minutos</p>
+            <p id="time-hospital" class="time text-xs mt-0.5">10 minutos</p>
           </div>
         </button>
 
-        <button id="btn-toro" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-toro" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Playa Cabeza de Toro</p>
-            <p id="time-toro" class="time text-sm text-base/70 mt-0.5">12 minutos</p>
+            <p id="time-toro" class="time text-xs mt-0.5">12 minutos</p>
           </div>
         </button>
 
-        <button id="btn-aeropuerto" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl border border-base/15 overflow-hidden transition-all duration-300">
+        <button id="btn-aeropuerto" class="poi-btn h-fit p-4 flex items-center text-left rounded-xl overflow-hidden transition-all duration-200">
           <div class="flex-1">
             <p class="text-sm font-semibold leading-snug">Aeropuerto Punta Cana</p>
-            <p id="time-aeropuerto" class="time text-sm text-base/70 mt-0.5">13 minutos</p>
+            <p id="time-aeropuerto" class="time text-xs mt-0.5">13 minutos</p>
           </div>
         </button>
 
@@ -68,33 +75,38 @@
   .poi-btn {
     cursor: pointer;
     background: transparent;
+    color: var(--color-white);
+    border: 1px solid rgba(250, 246, 243, 0.35);
+  }
+  .poi-btn .time {
+    color: rgba(250, 246, 243, 0.55);
   }
   .poi-btn:hover {
-    border-color: rgba(29, 29, 29, 0.35);
-    background-color: rgba(29, 29, 29, 0.04);
+    background-color: rgba(250, 246, 243, 0.3);
+    border-color: rgba(250, 246, 243, 0.5);
   }
   .poi-btn.is-active {
-    background-color: var(--color-base);
-    border-color: var(--color-base);
-    color: white;
+    background-color: var(--color-white);
+    color: var(--color-base);
+    border-color: var(--color-white);
   }
   .poi-btn.is-active .time {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(47, 74, 60, 0.6);
   }
 </style>
 
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script is:inline src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script is:inline>
-  const PROJECT = [-68.400364, 18.629674];
+  const PROJECT = [-68.39860, 18.62341];
 
   const pois = [
-    { id: 'bravo',      coords: [-68.397886, 18.635195], label: 'Supermercado Bravo',         icon: 'bravo' },
-    { id: 'downtown',   coords: [-68.39807,  18.63893],  label: 'Downtown Center',             icon: 'downtown' },
-    { id: 'cocobongo',  coords: [-68.395008, 18.635136], label: 'Cocobongo',                   icon: 'cocobongo' },
-    { id: 'hospital',   coords: [-68.429847, 18.662997], label: 'Hospital IMG',                icon: 'hopsital_img' },
-    { id: 'toro',       coords: [-68.35505,  18.64877],  label: 'Playa Cabeza de Toro',        icon: 'toro' },
-    { id: 'aeropuerto', coords: [-68.36698,  18.56466],  label: 'Aeropuerto Punta Cana',       icon: 'airport' },
+    { id: 'bravo',      coords: [-68.397886, 18.635195], label: 'Supermercado Bravo',   icon: 'bravo' },
+    { id: 'downtown',   coords: [-68.39807,  18.63893],  label: 'Downtown Center',       icon: 'downtown' },
+    { id: 'cocobongo',  coords: [-68.395008, 18.635136], label: 'Cocobongo',             icon: 'cocobongo' },
+    { id: 'hospital',   coords: [-68.429847, 18.662997], label: 'Hospital IMG',          icon: 'hopsital_img' },
+    { id: 'toro',       coords: [-68.35505,  18.64877],  label: 'Playa Cabeza de Toro',  icon: 'toro' },
+    { id: 'aeropuerto', coords: [-68.36698,  18.56466],  label: 'Aeropuerto Punta Cana', icon: 'airport' },
   ];
 
   function makeImageMarker(filename, width) {
@@ -109,14 +121,20 @@
     style: 'https://tiles.openfreemap.org/styles/liberty',
     center: PROJECT,
     zoom: 13,
+    cooperativeGestures: true,
+    locale: {
+      'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + scroll para hacer zoom en el mapa',
+      'ScrollZoomBlocker.CmdMessage':  'Usa ⌘ + scroll para hacer zoom en el mapa',
+      'TouchPanBlocker.Message':       'Usa dos dedos para mover el mapa',
+    },
   });
 
-  // Project marker (not a POI, no route)
+  map.once('load', () => requestAnimationFrame(() => map.resize()));
+
   new maplibregl.Marker({ element: makeImageMarker('hriv', 200) })
     .setLngLat(PROJECT)
     .addTo(map);
 
-  // POI markers — store element refs for click wiring
   pois.forEach((poi) => {
     poi.markerEl = makeImageMarker(poi.icon, 40);
     new maplibregl.Marker({ element: poi.markerEl })
@@ -152,9 +170,7 @@
   function showRoute(poi) {
     const route = routeCache[poi.id];
     if (!route) return;
-
     map.getSource('route').setData({ type: 'Feature', properties: {}, geometry: route.geometry });
-
     const bounds = route.geometry.coordinates.reduce(
       (b, c) => b.extend(c),
       new maplibregl.LngLatBounds(route.geometry.coordinates[0], route.geometry.coordinates[0])

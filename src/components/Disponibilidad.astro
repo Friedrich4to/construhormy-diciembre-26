@@ -1,0 +1,339 @@
+---
+interface URow {
+  id: number;
+  numero: string;
+  m2: number;
+  terraza_m2: number | null;
+  m2_total: number;
+  disponibilidad: string;
+  tour_url: string | null;
+  gallery: string;
+  precio: number;
+}
+
+interface Props {
+  units: URow[];
+  hideHeader?: boolean;
+}
+
+const { units: rawUnits, hideHeader = false } = Astro.props;
+
+const units = rawUnits.map(u => ({
+  id:             u.numero,
+  numero:         u.numero,
+  disponibilidad: u.disponibilidad,
+  m2:             u.m2,
+  terraza_m2:     u.terraza_m2,
+  m2_total:       u.m2_total,
+  tourHref:       u.numero[1] === '1' ? '/tour/interior' : '/tour/piso-2-3',
+  precio:         u.precio,
+}));
+
+const buildings = [
+  { label: 'Edificio A', prefix: 'A', units: units.filter(u => u.numero.startsWith('A')) },
+  { label: 'Edificio B', prefix: 'B', units: units.filter(u => u.numero.startsWith('B')) },
+];
+
+const statusLabel: Record<string, string> = {
+  available: 'Disponible',
+  reserved:  'Reservado',
+  sold:      'Vendido',
+};
+
+const statusColor: Record<string, string> = {
+  available: '#397207',
+  reserved:  '#B8900D',
+  sold:      '#C23E3E',
+};
+
+const svgFill: Record<string, string> = {
+  available: '#2F4A3C',
+  reserved:  '#B8900D',
+  sold:      '#C23E3E',
+};
+const svgBaseOpacity: Record<string, string> = {
+  available: '0',
+  reserved:  '0.2',
+  sold:      '0.2',
+};
+
+const cardBorderColor: Record<string, string> = {
+  reserved: 'rgba(184,144,13,0.45)',
+  sold:     'rgba(194,62,62,0.45)',
+};
+
+const unitStatusMap = Object.fromEntries(units.map(u => [u.id, u.disponibilidad]));
+
+// Shape definitions extracted from the SVG files (viewBox 0 0 854.95 545.82)
+const floorShapes = [
+  { floor: '4', shapes: [
+    { slot: '01', tag: 'path' as const, d: 'M358.3,70.74v5.99h-136.36v16.95h-120.28v36.79h-18.67v114.95h286.48V70.74h-11.18ZM110.37,130.46v-32.04h111.58v32.04h-111.58Z' },
+    { slot: '02', tag: 'path' as const, d: 'M497.68,70.74v5.99h136.36v16.95h120.28v36.79h18.67v114.95h-286.48V70.74h11.18ZM745.62,130.46v-32.04h-111.58v32.04h111.58Z' },
+  ]},
+  { floor: '3', shapes: [
+    { slot: '01', tag: 'rect' as const, x: 83, y: 245.41, width: 286.48, height: 79.49 },
+    { slot: '02', tag: 'rect' as const, x: 486.43, y: 245.41, width: 286.48, height: 79.49 },
+  ]},
+  { floor: '2', shapes: [
+    { slot: '01', tag: 'rect' as const, x: 83, y: 324.9, width: 286.48, height: 79.18 },
+    { slot: '02', tag: 'rect' as const, x: 486.43, y: 324.9, width: 286.48, height: 79.18 },
+  ]},
+  { floor: '1', shapes: [
+    { slot: '01', tag: 'rect' as const, x: 83, y: 404.08, width: 286.48, height: 79.73 },
+    { slot: '02', tag: 'rect' as const, x: 486.43, y: 404.08, width: 286.48, height: 79.73 },
+  ]},
+];
+---
+
+<section id="disponibilidad" class:list={["px-[4vw]", hideHeader ? "pt-4 pb-16" : "py-16"]}>
+  <div class="max-w-7xl mx-auto">
+
+    {!hideHeader && (
+      <div class="mb-8 flex items-center gap-4 flex-wrap">
+        <h2 class="font-display font-bold text-3xl">Unidades Disponibles</h2>
+        <button
+          id="du-pdf-btn"
+          class="flex items-center gap-2 px-5 py-2.5 text-sm rounded-md bg-gray-100 border border-base/20 hover:bg-base hover:text-white transition-colors duration-500 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Descargar lista PDF
+        </button>
+      </div>
+    )}
+
+    <!-- Two-column layout: listing left, floor plans right -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+
+    <!-- Left: unit cards grouped by building -->
+    <div class="flex flex-col gap-10">
+      {buildings.map(building => (
+        <div>
+          <h3 class="font-display font-bold text-xs uppercase tracking-[0.2em] text-base mb-3">
+            {building.label}
+          </h3>
+          <div class="flex flex-col gap-3">
+            {building.units.map(unit => (
+              <div
+                class:list={[
+                  'du-unit-card rounded-xl overflow-hidden cursor-pointer select-none bg-gray-100 transition-colors duration-200 hover:bg-gray-200',
+                  ['reserved','sold'].includes(unit.disponibilidad) && 'border',
+                ]}
+                data-unit={unit.id}
+                style={['reserved','sold'].includes(unit.disponibilidad)
+                  ? `border-color: ${cardBorderColor[unit.disponibilidad]}`
+                  : undefined}
+              >
+
+                <!-- Single horizontal row -->
+                <div class="px-4 py-3 flex items-center gap-3 min-w-0">
+
+                  <!-- Unit number -->
+                  <span class="font-display font-bold text-xl leading-none text-[#2A2818] shrink-0">
+                    {unit.numero}
+                  </span>
+
+                  <!-- Status dot + text -->
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span
+                      class="w-1.5 h-1.5 rounded-[1px] shrink-0"
+                      style={`background:${statusColor[unit.disponibilidad]}`}
+                    ></span>
+                    <span
+                      class="text-[13px] font-medium leading-none"
+                      style={`color:${statusColor[unit.disponibilidad]}`}
+                    >
+                      {statusLabel[unit.disponibilidad]}
+                    </span>
+                  </span>
+
+                  <!-- m² + Price pushed to right -->
+                  <span class="ml-auto flex items-center gap-2 shrink-0">
+                    {unit.m2 > 0 && (
+                      <span class="text-[13px] text-second/70">
+                        {unit.m2} m²{unit.terraza_m2 ? ` + Terraza de ${unit.terraza_m2} m²` : ''}
+                      </span>
+                    )}
+                    {!['reserved','sold'].includes(unit.disponibilidad) && (
+                      <span class="text-[13px] font-bold text-second">US${unit.precio.toLocaleString('en-US')}</span>
+                    )}
+                    <svg
+                      class="du-chevron transition-transform duration-200"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="12" height="12" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"
+                      style="color: rgba(47,74,60,0.35)"
+                    >
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </span>
+
+                </div>
+
+                <!-- Expanded detail (hidden by default) -->
+                <div class="du-unit-detail hidden">
+                  <div class="px-4 pb-3 flex flex-col gap-2">
+
+                    <!-- Tour 360° button -->
+                    <span
+                      class="text-center px-4 py-2.5 rounded-lg bg-base/40 text-white font-bold text-sm cursor-not-allowed select-none"
+                    >
+                      Tour 360°
+                    </span>
+
+                    <!-- Ficha técnica button -->
+                    <span
+                      class="text-center px-4 py-2.5 rounded-lg border border-base/30 text-base/40 text-sm font-medium cursor-not-allowed select-none"
+                    >
+                      Descargar ficha técnica
+                    </span>
+
+                  </div>
+                </div>
+
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Right: both floor plans stacked, sticky -->
+    <div class="sticky top-6 flex flex-col gap-6">
+      {buildings.map(building => (
+        <div class="relative">
+            <svg
+              class="absolute inset-0 w-full h-full z-10"
+              viewBox="0 0 854.95 545.82"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              {floorShapes.map(({ floor, shapes }) =>
+                shapes.map(shape => {
+                  const unitId = `${building.prefix}${floor}${shape.slot}`;
+                  const status = unitStatusMap[unitId] ?? 'available';
+                  const commonAttrs = {
+                    'data-unit': unitId,
+                    class: 'du-unit-shape',
+                    style: `opacity:${svgBaseOpacity[status]};cursor:pointer;transition:opacity 0.2s`,
+                    'data-base-opacity': svgBaseOpacity[status],
+                    fill: svgFill[status],
+                  };
+                  if (shape.tag === 'path') {
+                    return <path {...commonAttrs} d={shape.d} />;
+                  } else {
+                    return <rect {...commonAttrs} x={shape.x} y={shape.y} width={shape.width} height={shape.height} />;
+                  }
+                })
+              )}
+            </svg>
+            <img
+              src="/assets/unidades/base.png"
+              alt={`Plano ${building.label}`}
+              class="relative w-full block pointer-events-none z-0 opacity-80"
+            />
+        </div>
+      ))}
+    </div>
+
+    </div>{/* end grid */}
+  </div>{/* end max-w-7xl */}
+</section>
+
+<script>
+  function getShape(unitId: string) {
+    return document.querySelector<SVGElement>(`.du-unit-shape[data-unit="${unitId}"]`);
+  }
+
+  function isOpen(card: HTMLElement) {
+    return !card.querySelector<HTMLElement>('.du-unit-detail')!.classList.contains('hidden');
+  }
+
+  function openUnit(unitId: string) {
+    document.querySelectorAll<HTMLElement>('.du-unit-card').forEach(card => {
+      const detail  = card.querySelector<HTMLElement>('.du-unit-detail')!;
+      const chevron = card.querySelector<SVGElement>('.du-chevron')!;
+      const shape   = getShape(card.dataset.unit!);
+      const baseOp  = shape?.dataset.baseOpacity ?? '0';
+
+      if (card.dataset.unit === unitId) {
+        const opening = detail.classList.contains('hidden');
+        detail.classList.toggle('hidden', !opening);
+        chevron.style.transform = opening ? 'rotate(180deg)' : '';
+        if (shape) shape.style.opacity = opening ? '0.8' : baseOp;
+        if (opening) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        detail.classList.add('hidden');
+        chevron.style.transform = '';
+        if (shape) shape.style.opacity = baseOp;
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.du-unit-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      openUnit(card.dataset.unit!);
+    });
+
+    card.addEventListener('mouseenter', () => {
+      if (isOpen(card)) return;
+      const shape = getShape(card.dataset.unit!);
+      if (shape) shape.style.opacity = '0.6';
+    });
+    card.addEventListener('mouseleave', () => {
+      if (isOpen(card)) return;
+      const shape = getShape(card.dataset.unit!);
+      if (shape) shape.style.opacity = shape.dataset.baseOpacity ?? '0';
+    });
+  });
+
+  document.querySelectorAll<SVGElement>('.du-unit-shape').forEach(shape => {
+    shape.addEventListener('click', () => openUnit(shape.dataset.unit!));
+    shape.addEventListener('mouseenter', () => {
+      if (shape.style.opacity !== '0.8') {
+        shape.style.opacity = '0.4';
+        const card = document.querySelector<HTMLElement>(`.du-unit-card[data-unit="${shape.dataset.unit}"]`);
+        card?.classList.replace('bg-gray-100', 'bg-gray-200');
+      }
+    });
+    shape.addEventListener('mouseleave', () => {
+      if (shape.style.opacity === '0.4') {
+        shape.style.opacity = shape.dataset.baseOpacity ?? '0';
+        const card = document.querySelector<HTMLElement>(`.du-unit-card[data-unit="${shape.dataset.unit}"]`);
+        card?.classList.replace('bg-gray-200', 'bg-gray-100');
+      }
+    });
+  });
+
+  const pdfBtn = document.getElementById('du-pdf-btn') as HTMLButtonElement | null;
+  pdfBtn?.addEventListener('click', async () => {
+    const originalHTML = pdfBtn.innerHTML;
+    pdfBtn.disabled = true;
+    pdfBtn.textContent = 'Generando PDF…';
+
+    try {
+      const res = await fetch('/api/pdf', { method: 'POST' });
+      if (!res.ok) throw new Error();
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'listado-precios-construhormy.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('Error generando el PDF. Inténtalo de nuevo.');
+    } finally {
+      pdfBtn.disabled = false;
+      pdfBtn.innerHTML = originalHTML;
+    }
+  });
+</script>

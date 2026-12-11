@@ -1,17 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Oooh+Baby&display=swap');
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'BlackMango';
-  src: url('/fonts/BlackMangoVariableGX.woff2') format('woff2'),
-       url('/fonts/BlackMangoVariableGX.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 @theme {
-  --color-base: #205469;
+  --color-base: #2F4A3C;
   --color-second: #1C1C1C;
   --color-white: #FAF6F3;
   --color-red: #C23E3E;
@@ -19,9 +10,9 @@
   --color-yellow: #B8900D;
   --color-gray-100: #F5F0ED;
   --color-gray-200: #E3E3E3;
-  --font-sans: 'Bricolage Grotesque', sans-serif;
-  --font-display: 'BlackMango', sans-serif;
-  --font-black-mango: 'BlackMango', sans-serif;
+  --font-sans: 'Outfit', sans-serif;
+  --font-display: 'Oooh Baby', cursive;
+  --font-black-mango: 'Oooh Baby', cursive;
 }
 
 @layer base {

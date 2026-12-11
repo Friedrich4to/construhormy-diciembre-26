@@ -1,14 +1,13 @@
 ---
 export const prerender = false;
 import Layout from '../layouts/Layout.astro';
-import Disponibilidad_Section from '../components/Disponibilidad_Update.astro';
+import Disponibilidad_Section from '../components/Disponibilidad.astro';
 import { env } from 'cloudflare:workers';
 
 interface URow {
   id: number;
   numero: string;
   m2: number;
-  patio_m2: number | null;
   terraza_m2: number | null;
   m2_total: number;
   disponibilidad: string;
